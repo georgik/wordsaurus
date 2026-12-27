@@ -36,21 +36,6 @@ android {
             excludes += '/META-INF/{AL2.0,LGPL2.1}'
         }
     }
-
-    configurations.all {
-        resolutionStrategy {
-            // Force the newer kotlin-stdlib version
-            force 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'
-            // Exclude the old JDK7/JDK8 variants
-            eachDependency { DependencyResolveDetails details ->
-                if (details.requested.group == 'org.jetbrains.kotlin' &&
-                    (details.requested.name == 'kotlin-stdlib-jdk7' ||
-                     details.requested.name == 'kotlin-stdlib-jdk8')) {
-                    details.useTarget('org.jetbrains.kotlin:kotlin-stdlib:1.8.22')
-                }
-            }
-        }
-    }
 }
 
 dependencies {

@@ -158,9 +158,9 @@ public class WordSearchActivity extends AppCompatActivity {
         if (cursor.getCount() > 0) {
             cursor.moveToFirst();
             do {
-                resultKey = cursor.getString(cursor.getColumnIndex("record_key"));
-                resultValue = cursor.getString(cursor.getColumnIndex("record_descr"));
-                resultRank = cursor.getInt(cursor.getColumnIndex("rank"));
+                resultKey = cursor.getString(cursor.getColumnIndexOrThrow("record_key"));
+                resultValue = cursor.getString(cursor.getColumnIndexOrThrow("record_descr"));
+                resultRank = cursor.getInt(cursor.getColumnIndexOrThrow("rank"));
                 resultList.add(createEntry(resultKey, resultValue, resultRank));
             } while (cursor.moveToNext());
             cursor.close();
@@ -230,8 +230,8 @@ public class WordSearchActivity extends AppCompatActivity {
         if (cursor.getCount() > 0) {
             cursor.moveToFirst();
             do {
-                resultKey = cursor.getString(cursor.getColumnIndex("record_key"));
-                resultValue = cursor.getString(cursor.getColumnIndex("record_descr"));
+                resultKey = cursor.getString(cursor.getColumnIndexOrThrow("record_key"));
+                resultValue = cursor.getString(cursor.getColumnIndexOrThrow("record_descr"));
                 resultList.add(createEntry(resultKey, resultValue, 0));
             } while (cursor.moveToNext());
             cursor.close();
@@ -323,6 +323,13 @@ public class WordSearchActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityWordSearchBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setDisplayShowHomeEnabled(true);
+            getSupportActionBar().setLogo(R.mipmap.ic_logo);
+            getSupportActionBar().setDisplayUseLogoEnabled(true);
+            getSupportActionBar().setDisplayShowTitleEnabled(true);
+        }
 
         final EditText wordText = binding.wordText;
         final EditText descriptionText = binding.descriptionText;

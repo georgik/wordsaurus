@@ -2,7 +2,6 @@ package saurus.sinusgear.com.wordsaurus;
 
 import android.content.Context;
 import android.graphics.Color;
-import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +11,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.text.HtmlCompat;
 
 import java.util.List;
 import java.util.Map;
@@ -51,7 +51,7 @@ public class WordAdapter extends SimpleAdapter {
         wordKeyView.setText(data.toString());
 
         final Object descr = dataSet.get("descr");
-        wordDescriptionView.setText(Html.fromHtml(descr.toString(), Html.FROM_HTML_MODE_LEGACY));
+        wordDescriptionView.setText(HtmlCompat.fromHtml(descr.toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
 
         final Object rank = dataSet.get("rank");
         int backgroundColor = Color.TRANSPARENT;
