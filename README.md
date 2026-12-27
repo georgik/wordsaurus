@@ -1,8 +1,17 @@
 # Wordsaurus
 
-Tool for searching in dictionary stored in sqlite db with key and value data.
+Tool for searching in a dictionary stored in sqlite db with key and value data.
 
-# Technology
+## Install
 
-Based on sqlite an Android
+Download the latest release APK from:
+
+[https://github.com/georgik/wordsaurus/releases/latest](https://github.com/georgik/wordsaurus/releases/latest)
+
+Download the `wordsaurus-<version>.apk` file and install it on your device
+(enable "Install unknown apps" for your file manager/browser if prompted).
+
+## Technology
+
+Based on sqlite and Android
 
