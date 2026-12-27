@@ -6,5 +6,9 @@ jobs:
     steps:
       - name: Checkout the code
         uses: actions/checkout@v5
+      - name: Generate Gradle wrapper
+        # The wrapper jar is intentionally not committed; regenerate it
+        # from the pinned gradle-wrapper.properties.
+        run: gradle wrapper
       - name: Build the app
         run: ./gradlew build
