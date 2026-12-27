@@ -11,6 +11,7 @@ import android.widget.SimpleAdapter;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import java.util.List;
 import java.util.Map;
@@ -18,11 +19,13 @@ import java.util.Map;
 public class WordAdapter extends SimpleAdapter {
 
     private final LayoutInflater mInflater;
+    private final Context mContext;
     private final List<? extends Map<String, ?>> mData;
     private final int mResource;
 
     public WordAdapter(Context context, List<? extends Map<String, ?>> data, int resource, String[] from, int[] to) {
         super(context, data, resource, from, to);
+        mContext = context;
         mData = data;
         mInflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         mResource = resource;
@@ -51,11 +54,28 @@ public class WordAdapter extends SimpleAdapter {
         wordDescriptionView.setText(Html.fromHtml(descr.toString(), Html.FROM_HTML_MODE_LEGACY));
 
         final Object rank = dataSet.get("rank");
+        int backgroundColor = Color.TRANSPARENT;
         if (rank != null) {
-            wordView.setBackgroundColor(Color.parseColor(rank.toString()));
-        } else {
-            wordView.setBackgroundColor(Color.TRANSPARENT);
+            int colorRes;
+            switch (rank.toString()) {
+                case "1":
+                    colorRes = R.color.rank_1;
+                    break;
+                case "2":
+                    colorRes = R.color.rank_2;
+                    break;
+                case "3":
+                    colorRes = R.color.rank_3;
+                    break;
+                default:
+                    colorRes = 0;
+                    break;
+            }
+            if (colorRes != 0) {
+                backgroundColor = ContextCompat.getColor(mContext, colorRes);
+            }
         }
+        wordView.setBackgroundColor(backgroundColor);
 
         return view;
     }

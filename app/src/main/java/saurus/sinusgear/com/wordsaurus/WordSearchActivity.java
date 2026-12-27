@@ -2,6 +2,7 @@ package saurus.sinusgear.com.wordsaurus;
 
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
@@ -10,17 +11,19 @@ import android.os.Environment;
 import android.provider.DocumentsContract;
 import android.util.Log;
 import android.view.KeyEvent;
+import android.view.Menu;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 
 import java.io.File;
 import java.io.IOException;
@@ -33,24 +36,25 @@ import saurus.sinusgear.com.wordsaurus.databinding.ActivityWordSearchBinding;
 
 public class WordSearchActivity extends AppCompatActivity {
 
-    private static final String TAG = "WordSearchActivity";
+    static final String TAG = "WordSearchActivity";
+    static final String PREFS_NAME = "wordsaurus_prefs";
+    static final String PREF_SLOW_SEARCH = "slow_search";
+    static final String PREF_THEME_MODE = "theme_mode";
 
     private ActivityWordSearchBinding binding;
     private WordAdapter resultAdapter;
     private SQLiteDatabase database;
     private List<Map<String, String>> resultList;
     private ActivityResultLauncher<Intent> pickDbLauncher;
+    private SharedPreferences prefs;
+    private boolean slowSearch;
 
     private HashMap<String, String> createEntry(String name, String description, int rank) {
         HashMap<String, String> item = new HashMap<>();
         item.put("key", name);
         item.put("descr", description);
-        if (rank == 1) {
-            item.put("rank", "#ffffff");
-        } else if (rank == 2) {
-            item.put("rank", "#eeeeee");
-        } else if (rank == 3) {
-            item.put("rank", "#dddddd");
+        if (rank >= 1) {
+            item.put("rank", String.valueOf(rank));
         }
 
         return item;
@@ -263,11 +267,55 @@ public class WordSearchActivity extends AppCompatActivity {
             return;
         }
 
-        if (binding.slowSearchSwitch.isChecked()) {
+        if (slowSearch) {
             executeSlowSearch(searchKey, searchDescription);
         } else {
             executeFastSearch(searchKey, searchDescription);
         }
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        menu.findItem(R.id.action_slow_search).setChecked(slowSearch);
+
+        int themeMode = prefs.getInt(PREF_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        int themeItemId;
+        if (themeMode == AppCompatDelegate.MODE_NIGHT_NO) {
+            themeItemId = R.id.action_theme_light;
+        } else if (themeMode == AppCompatDelegate.MODE_NIGHT_YES) {
+            themeItemId = R.id.action_theme_dark;
+        } else {
+            themeItemId = R.id.action_theme_system;
+        }
+        menu.findItem(themeItemId).setChecked(true);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int itemId = item.getItemId();
+        if (itemId == R.id.action_slow_search) {
+            slowSearch = !slowSearch;
+            item.setChecked(slowSearch);
+            prefs.edit().putBoolean(PREF_SLOW_SEARCH, slowSearch).apply();
+            return true;
+        }
+
+        int themeMode;
+        if (itemId == R.id.action_theme_light) {
+            themeMode = AppCompatDelegate.MODE_NIGHT_NO;
+        } else if (itemId == R.id.action_theme_dark) {
+            themeMode = AppCompatDelegate.MODE_NIGHT_YES;
+        } else if (itemId == R.id.action_theme_system) {
+            themeMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+        } else {
+            return super.onOptionsItemSelected(item);
+        }
+
+        prefs.edit().putInt(PREF_THEME_MODE, themeMode).apply();
+        AppCompatDelegate.setDefaultNightMode(themeMode);
+        return true;
     }
 
     @Override
@@ -278,6 +326,9 @@ public class WordSearchActivity extends AppCompatActivity {
 
         final EditText wordText = binding.wordText;
         final EditText descriptionText = binding.descriptionText;
+
+        prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        slowSearch = prefs.getBoolean(PREF_SLOW_SEARCH, false);
 
         View.OnKeyListener onKeyListener = new View.OnKeyListener() {
             public boolean onKey(View view, int keyCode, KeyEvent event) {

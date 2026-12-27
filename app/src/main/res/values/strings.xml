@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">Wordsaurus</string>
+    <string name="slow_search">Pomalé hledání</string>
+    <string name="theme">Téma</string>
+    <string name="theme_system">Podle systému</string>
+    <string name="theme_light">Světlé</string>
+    <string name="theme_dark">Tmavé</string>
 </resources>

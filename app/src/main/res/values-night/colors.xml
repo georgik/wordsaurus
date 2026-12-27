@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Result row highlight colors (dark mode) -->
+    <color name="rank_1">#262626</color>
+    <color name="rank_2">#303030</color>
+    <color name="rank_3">#3a3a3a</color>
+</resources>

@@ -3,4 +3,9 @@
     <color name="colorPrimary">#008577</color>
     <color name="colorPrimaryDark">#00574B</color>
     <color name="colorAccent">#D81B60</color>
+
+    <!-- Result row highlight colors (light mode) -->
+    <color name="rank_1">#ffffff</color>
+    <color name="rank_2">#eeeeee</color>
+    <color name="rank_3">#dddddd</color>
 </resources>
