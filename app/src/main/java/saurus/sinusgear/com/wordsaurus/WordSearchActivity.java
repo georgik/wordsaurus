@@ -3,6 +3,7 @@ package saurus.sinusgear.com.wordsaurus;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
@@ -24,6 +25,11 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import java.io.File;
 import java.io.IOException;
@@ -324,11 +330,31 @@ public class WordSearchActivity extends AppCompatActivity {
         binding = ActivityWordSearchBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        setSupportActionBar(binding.toolbar);
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowHomeEnabled(true);
             getSupportActionBar().setLogo(R.mipmap.ic_logo);
             getSupportActionBar().setDisplayUseLogoEnabled(true);
             getSupportActionBar().setDisplayShowTitleEnabled(true);
+        }
+
+        // Android 15+ enforces edge-to-edge: keep the app bar and content
+        // clear of the system bars by applying the insets as root padding.
+        ViewCompat.setOnApplyWindowInsetsListener(binding.getRoot(), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        // The area behind the status bar shows the window background, so pick
+        // status-bar icon colors that contrast with it (dark icons on the light
+        // day background, light icons on the dark night background).
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), binding.getRoot());
+        if (insetsController != null) {
+            boolean isNight = (getResources().getConfiguration().uiMode
+                    & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            insetsController.setAppearanceLightStatusBars(!isNight);
         }
 
         final EditText wordText = binding.wordText;
