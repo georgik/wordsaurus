@@ -1,5 +1,17 @@
 name: Build Wordsaurus for Android
-on: push
+
+# Regular validation build. Triggers:
+#   - push to master when source code changed (markdown-only changes skip it)
+#   - manual dispatch (Actions tab -> "Run workflow")
+# Tag pushes (v*) are handled by release.yml instead.
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,3 +24,9 @@ jobs:
         run: gradle wrapper
       - name: Build the app
         run: ./gradlew build
+      - name: Upload unsigned APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: wordsaurus-unsigned-apk
+          path: app/build/outputs/apk/release/app-release*.apk
+          if-no-files-found: error
