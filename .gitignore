@@ -3,6 +3,8 @@
 build/
 local.properties
 
+wiki/
+
 # Gradle wrapper is generated in CI (see .github/workflows/build-android.yml),
 # the wrapper jar is intentionally not committed.
 gradlew
